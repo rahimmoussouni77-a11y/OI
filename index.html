@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>NEXUS HABITS | إنتاجية المستقبل</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Poppins', 'Inter', system-ui, -apple-system, 'BlinkMacSystemFont', sans-serif;
+        }
+
+        /* Loading Screen */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #0a0c12;
+            z-index: 10000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            gap: 20px;
+            transition: opacity 0.8s ease, visibility 0.8s;
+        }
+        .loader {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: conic-gradient(from 0deg, #00f2fe, #4facfe, #f093fb, #00f2fe);
+            animation: spin 1.2s infinite linear;
+            box-shadow: 0 0 25px #4facfe;
+        }
+        @keyframes spin {
+            100% { transform: rotate(360deg); }
+        }
+        .loading-text {
+            color: #fff;
+            font-size: 1.5rem;
+            letter-spacing: 4px;
+            background: linear-gradient(135deg, #aaffff, #d9b8ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        /* Main App */
+        body {
+            background: radial-gradient(circle at 10% 20%, #0b0e1a, #03050b);
+            color: #eef5ff;
+            overflow-x: hidden;
+            transition: background 0.3s, color 0.2s;
+        }
+        body.light-mode {
+            background: radial-gradient(circle at 10% 20%, #eef2fa, #d9e2f0);
+            color: #111;
+        }
+        .app-wrapper {
+            display: flex;
+            min-height: 100vh;
+        }
+        /* Sidebar Futuristic */
+        .sidebar {
+            width: 280px;
+            background: rgba(15, 25, 45, 0.65);
+            backdrop-filter: blur(14px);
+            border-left: 1px solid rgba(0, 255, 255, 0.2);
+            box-shadow: 5px 0 30px rgba(0,0,0,0.3);
+            transition: all 0.3s ease;
+            padding: 2rem 1rem;
+            position: fixed;
+            height: 100%;
+            z-index: 100;
+        }
+        body.light-mode .sidebar {
+            background: rgba(240, 248, 255, 0.7);
+            border-left-color: #4facfe;
+        }
+        .sidebar-header {
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #aaffff, #c084fc);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+        .nav-item {
+            padding: 12px 20px;
+            margin: 12px 0;
+            border-radius: 40px;
+            background: rgba(255,255,255,0.03);
+            transition: 0.2s;
+            cursor: pointer;
+            font-weight: 500;
+            backdrop-filter: blur(4px);
+            text-align: center;
+        }
+        .nav-item:hover {
+            background: rgba(79, 172, 254, 0.3);
+            transform: translateX(-5px);
+            box-shadow: 0 0 12px cyan;
+        }
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-right: 280px;
+            padding: 20px 30px;
+            transition: all 0.3s;
+        }
+        @media (max-width: 800px) {
+            .sidebar { transform: translateX(100%); width: 240px; }
+            .sidebar.open { transform: translateX(0); }
+            .main-content { margin-right: 0; }
+            .menu-toggle { display: block; }
+        }
+        .menu-toggle {
+            display: none;
+            background: cyan;
+            padding: 8px 15px;
+            border-radius: 30px;
+            margin-bottom: 15px;
+            width: fit-content;
+            cursor: pointer;
+        }
+        /* Glass Cards */
+        .glass-card {
+            background: rgba(20, 30, 55, 0.5);
+            backdrop-filter: blur(12px);
+            border-radius: 32px;
+            border: 1px solid rgba(0,255,255,0.25);
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+            transition: all 0.2s;
+        }
+        body.light-mode .glass-card {
+            background: rgba(255,255,245,0.7);
+            border-color: #4facfe;
+        }
+        button.neon-btn {
+            background: linear-gradient(90deg, #00c6ff, #0072ff);
+            border: none;
+            padding: 10px 22px;
+            border-radius: 40px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 0 6px #0072ff;
+        }
+        button.neon-btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 18px #00c6ff;
+        }
+        input, select, textarea {
+            background: rgba(0,0,0,0.4);
+            border: 1px solid cyan;
+            border-radius: 24px;
+            padding: 10px 16px;
+            color: white;
+            outline: none;
+        }
+        body.light-mode input { background: white; color: black; }
+        /* Dashboard Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px,1fr));
+            gap: 20px;
+        }
+        .progress-circle {
+            width: 110px;
+            height: 110px;
+        }
+        .task-item {
+            background: rgba(0,0,0,0.3);
+            margin: 8px 0;
+            padding: 12px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: 0.2s;
+            cursor: grab;
+        }
+        .task-item.dragging { opacity: 0.5; }
+        .badge {
+            background: linear-gradient(145deg, #f7971e, #ffd200);
+            border-radius: 30px;
+            padding: 5px 12px;
+            font-size: 0.8rem;
+        }
+        .toast-msg {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background: #1e2a3e;
+            backdrop-filter: blur(20px);
+            padding: 12px 24px;
+            border-radius: 60px;
+            z-index: 2000;
+            border-right: 5px solid #00ffff;
+            animation: fadeInUp 0.3s;
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+        .habit-streak {
+            font-weight: bold;
+            color: #ffd966;
+        }
+        .floating-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+        canvas#particleCanvas { position: fixed; top:0; left:0; width:100%; height:100%; pointer-events: none; }
+    </style>
+</head>
+<body>
+<div class="loading-screen" id="loadingScreen">
+    <div class="loader"></div>
+    <div class="loading-text">NEXUS HABITS</div>
+</div>
+<div class="floating-particles"><canvas id="particleCanvas"></canvas></div>
+<div class="app-wrapper" id="app" style="display: none;">
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">⚡ NEXUS</div>
+        <div class="nav-item" data-nav="dashboard">📊 لوحة التحكم</div>
+        <div class="nav-item" data-nav="tasks">✅ المهام</div>
+        <div class="nav-item" data-nav="habits">🔥 العادات</div>
+        <div class="nav-item" data-nav="pomodoro">🍅 المؤقت</div>
+        <div class="nav-item" data-nav="profile">👤 الملف الشخصي</div>
+        <div class="nav-item" data-nav="settings">⚙️ الإعدادات</div>
+        <div class="nav-item" id="logoutBtn">🚪 تسجيل خروج</div>
+        <div class="nav-item" id="themeToggle">🌓 الوضع الفاتح/الداكن</div>
+    </div>
+    <div class="main-content">
+        <div class="menu-toggle" id="menuToggle">☰ القائمة</div>
+        <div id="pageContent"></div>
+    </div>
+</div>
+<script>
+    // Global state
+    let currentUser = null;
+    let tasks = [];
+    let habits = [];
+    let xp = 0;
+    let level = 1;
+    let userStats = { completedTasks: 0, totalHabitCompletions: 0 };
+    let settings = { lang: 'ar', darkMode: true, notifications: true };
+    let draggedTaskIndex = null;
+
+    // Helper functions
+    function saveAllData() {
+        if(!currentUser) return;
+        const store = { tasks, habits, xp, level, userStats, settings };
+        localStorage.setItem(`nexus_${currentUser.username}`, JSON.stringify(store));
+        localStorage.setItem('nexus_current_user', currentUser.username);
+        localStorage.setItem(`nexus_user_${currentUser.username}`, JSON.stringify(currentUser));
+    }
+
+    function loadUserData(username) {
+        const data = localStorage.getItem(`nexus_${username}`);
+        if(data) {
+            const parsed = JSON.parse(data);
+            tasks = parsed.tasks || [];
+            habits = parsed.habits || [];
+            xp = parsed.xp || 0;
+            level = parsed.level || 1;
+            userStats = parsed.userStats || { completedTasks: 0, totalHabitCompletions: 0 };
+            settings = parsed.settings || { lang: 'ar', darkMode: true, notifications: true };
+        } else {
+            tasks = [];
+            habits = [];
+            xp = 0;
+            level = 1;
+            userStats = { completedTasks: 0, totalHabitCompletions: 0 };
+        }
+        recalcLevel();
+        renderCurrentPage();
+    }
+
+    function recalcLevel() {
+        let newLevel = Math.floor(xp / 500) + 1;
+        if(newLevel !== level) { showToast(`🎉 مستوى جديد ${newLevel}!`); }
+        level = newLevel;
+    }
+
+    function addXP(amount) {
+        xp += amount;
+        recalcLevel();
+        saveAllData();
+    }
+
+    function showToast(msg, type="info") {
+        let toastDiv = document.createElement('div');
+        toastDiv.className = "toast-msg";
+        toastDiv.innerText = msg;
+        document.body.appendChild(toastDiv);
+        setTimeout(() => toastDiv.remove(), 2500);
+    }
+
+    // Task functions
+    function addTask(task) { tasks.unshift(task); saveAllData(); renderCurrentPage(); addXP(5); showToast("➕ مهمة جديدة! +5 XP"); }
+    function deleteTask(id) { tasks = tasks.filter(t=>t.id!==id); saveAllData(); renderCurrentPage(); showToast("🗑 تم حذف المهمة"); }
+    function toggleTaskComplete(id) {
+        const idx = tasks.findIndex(t=>t.id===id);
+        if(idx!==-1) {
+            tasks[idx].completed = !tasks[idx].completed;
+            if(tasks[idx].completed) { userStats.completedTasks++; addXP(15); showToast(`✅ أنجزت: ${tasks[idx].text} +15 XP`); }
+            saveAllData();
+            renderCurrentPage();
+        }
+    }
+    function updateTask(id, newText, newPriority, newDue) {
+        const t = tasks.find(t=>t.id===id);
+        if(t) { t.text=newText; t.priority=newPriority; t.dueDate=newDue; saveAllData(); renderCurrentPage(); }
+    }
+    // Habit functions
+    function addHabit(habit) { habits.push(habit); saveAllData(); renderCurrentPage(); addXP(10); showToast(`🔥 عادة جديدة: ${habit.name}`); }
+    function toggleHabitToday(habitId) {
+        const habit = habits.find(h=>h.id===habitId);
+        if(habit) {
+            const today = new Date().toISOString().split('T')[0];
+            if(!habit.history) habit.history = {};
+            if(habit.history[today]) {
+                delete habit.history[today];
+                showToast(`❌ تراجع عن العادة: ${habit.name}`);
+            } else {
+                habit.history[today] = true;
+                habit.streak = (habit.streak || 0) + 1;
+                userStats.totalHabitCompletions++;
+                addXP(12);
+                showToast(`✔️ أكملت عادة ${habit.name} +12 XP`);
+            }
+            saveAllData();
+            renderCurrentPage();
+        }
+    }
+    function getCurrentStreak(habit) {
+        let streak = 0;
+        let today = new Date();
+        for(let i=0;i<100;i++) {
+            let date = new Date(today);
+            date.setDate(today.getDate() - i);
+            let key = date.toISOString().split('T')[0];
+            if(habit.history && habit.history[key]) streak++;
+            else break;
+        }
+        return streak;
+    }
+    // Auth
+    function registerUser(username, email, password, avatar="👤") {
+        if(localStorage.getItem(`nexus_user_${username}`)) return false;
+        const user = { username, email, password, avatar, createdAt: Date.now() };
+        localStorage.setItem(`nexus_user_${username}`, JSON.stringify(user));
+        localStorage.setItem('nexus_current_user', username);
+        currentUser = user;
+        tasks = []; habits = []; xp = 0; level = 1; userStats = { completedTasks: 0, totalHabitCompletions: 0 };
+        saveAllData();
+        return true;
+    }
+    function loginUser(username, password) {
+        const userData = localStorage.getItem(`nexus_user_${username}`);
+        if(!userData) return false;
+        const user = JSON.parse(userData);
+        if(user.password !== password) return false;
+        currentUser = user;
+        localStorage.setItem('nexus_current_user', username);
+        loadUserData(username);
+        return true;
+    }
+    function logout() { currentUser = null; localStorage.removeItem('nexus_current_user'); showLoginPage(); }
+
+    // Page Rendering
+    let currentPage = 'dashboard';
+    function renderCurrentPage() {
+        const container = document.getElementById('pageContent');
+        if(currentPage === 'dashboard') renderDashboard(container);
+        else if(currentPage === 'tasks') renderTasksPage(container);
+        else if(currentPage === 'habits') renderHabitsPage(container);
+        else if(currentPage === 'profile') renderProfilePage(container);
+        else if(currentPage === 'settings') renderSettingsPage(container);
+        else if(currentPage === 'pomodoro') renderPomodoroPage(container);
+        else renderDashboard(container);
+        attachMicroInteractions();
+    }
+    function renderDashboard(container) {
+        const completedTasksCount = tasks.filter(t=>t.completed).length;
+        const totalTasks = tasks.length;
+        const percent = totalTasks===0?0: Math.round((completedTasksCount/totalTasks)*100);
+        const productivity = Math.min(100, Math.floor(xp/20) + percent/2);
+        container.innerHTML = `
+            <div class="glass-card"><h2>مرحباً ${currentUser?.username} 👋</h2><p>${new Date().toLocaleDateString('ar-EG', { weekday:'long'})} • ${new Date().toLocaleTimeString()}</p></div>
+            <div class="stats-grid">
+                <div class="glass-card"><h3>📋 المهام المكتملة</h3><span class="animated-counter" data-val="${completedTasksCount}">0</span></div>
+                <div class="glass-card"><h3>🔥 Streak العادات</h3><span>${habits.reduce((sum,h)=>sum+getCurrentStreak(h),0)} أيام</span></div>
+                <div class="glass-card"><h3>🏆 النقاط (XP)</h3><span>${xp}</span><div>المستوى ${level}</div></div>
+                <div class="glass-card"><h3>⚡ إنتاجية</h3><div>${productivity}%</div><div class="progress-bar"><div style="width:${productivity}%; background:cyan; height:6px; border-radius:4px;"></div></div></div>
+            </div>
+            <div class="glass-card"><h3>📈 تقدم المهام</h3><canvas id="progressChartCanvas" width="300" height="150" style="max-width:100%"></canvas></div>
+            <div class="glass-card"><h3>💬 اقتباس اليوم</h3><p id="quoteText">"العادات الصغيرة تصنع الفرق الكبير"</p></div>
+        `;
+        setTimeout(()=>{
+            const counters = document.querySelectorAll('.animated-counter');
+            counters.forEach(c=>{ let target=+c.dataset.val; let current=0; let step=Math.ceil(target/30); let intv=setInterval(()=>{ current+=step; if(current>=target){c.innerText=target;clearInterval(intv)}else c.innerText=current;},20); });
+            const canvas = document.getElementById('progressChartCanvas');
+            if(canvas){
+                const ctx=canvas.getContext('2d'); ctx.clearRect(0,0,300,150);
+                const completed=tasks.filter(t=>t.completed).length, pending=tasks.length-completed;
+                const total=tasks.length||1;
+                ctx.fillStyle="#00f2fe"; ctx.fillRect(30,40,(completed/total)*200,30);
+                ctx.fillStyle="#ff4d6d"; ctx.fillRect(30,80,(pending/total)*200,30);
+                ctx.fillStyle="white"; ctx.fillText(`مكتمل ${completed}`, 30,35); ctx.fillText(`متبق ${pending}`,30,75);
+            }
+        },10);
+        const quotes=["الاستمرارية أعظم من الشدة","أنت ما تفعله يومياً","حقق 1% أفضل كل يوم","التركيز يصنع المعجزات","العادة ثم العبقرية"];
+        let idx=Math.floor(Math.random()*quotes.length);
+        document.getElementById('quoteText')&&(document.getElementById('quoteText').innerText=quotes[idx]);
+    }
+    function renderTasksPage(container){
+        let filterType='all', searchTerm='';
+        const renderTasksList=()=>{
+            let filtered = tasks.filter(t=>{
+                if(filterType==='completed') return t.completed;
+                if(filterType==='pending') return !t.completed;
+                return true;
+            }).filter(t=>t.text.includes(searchTerm));
+            return filtered.map((t,idx)=>`<div class="task-item" draggable="true" data-id="${t.id}" data-index="${idx}">
+                <div><input type="checkbox" ${t.completed?'checked':''} onchange="toggleTaskComplete('${t.id}')"> 
+                <span style="${t.completed?'text-decoration:line-through':''}">${t.text}</span> 
+                <span class="badge">${t.priority||'Medium'}</span> <small>${t.dueDate||''}</small></div>
+                <div><button class="neon-btn" onclick="editTaskPrompt('${t.id}')">✏️</button> <button class="neon-btn" onclick="deleteTask('${t.id}')">🗑️</button></div>
+            </div>`).join('');
+        };
+        container.innerHTML=`
+            <div class="glass-card"><h2>✅ المهام الذكية</h2><input type="text" id="taskSearch" placeholder="🔍 بحث..." style="width:100%"><br>
+            <div style="display:flex; gap:10px;"><button class="neon-btn" data-filter="all">الكل</button><button data-filter="completed">مكتملة</button><button data-filter="pending">غير مكتملة</button></div>
+            <div id="taskListContainer">${renderTasksList()}</div>
+            <hr><h3>➕ إضافة مهمة جديدة</h3><input id="newTaskText" placeholder="المهمة"><select id="taskPriority"><option>Low</option><option>Medium</option><option>High</option></select><input type="date" id="taskDue"><button class="neon-btn" id="addTaskBtn">إضافة</button>
+            </div>`;
+        document.getElementById('addTaskBtn')?.addEventListener('click',()=>{
+            let text=document.getElementById('newTaskText').value; if(!text) return;
+            addTask({id:Date.now(), text, completed:false, priority:document.getElementById('taskPriority').value, dueDate:document.getElementById('taskDue').value});
+        });
+        document.querySelectorAll('[data-filter]').forEach(btn=>btn.addEventListener('click',e=>{filterType=e.target.dataset.filter; renderTasksList(); document.getElementById('taskListContainer').innerHTML=renderTasksList(); attachDragDrop();}));
+        document.getElementById('taskSearch')?.addEventListener('input',e=>{searchTerm=e.target.value; document.getElementById('taskListContainer').innerHTML=renderTasksList(); attachDragDrop();});
+        attachDragDrop();
+    }
+    window.editTaskPrompt=function(id){
+        let task=tasks.find(t=>t.id==id);
+        let newText=prompt("تعديل المهمة",task.text);
+        if(newText) updateTask(id,newText,task.priority,task.dueDate);
+    };
+    function attachDragDrop(){
+        const items=document.querySelectorAll(
